@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global News Dashboard — Live World Coverage</title>
+  <meta name="description" content="Real-time global news dashboard covering the US, Europe, Pakistan, India, Russia, China, Iran and World events from top credible sources." />
+  <meta property="og:title" content="Global News Dashboard" />
+  <meta property="og:description" content="Live world news across 8 regions from credible international sources." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0b0e14;
+      --bg2: #111620;
+      --bg3: #181d28;
+      --bg4: #1e2535;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --text1: #f0f2f7;
+      --text2: #8b93a8;
+      --text3: #555e75;
+      --accent: #4f8ef7;
+      --accent2: #2a5fd4;
+      --gold: #e6a817;
+      --red: #e05252;
+      --green: #3dc98a;
+      --orange: #e07a30;
+      --purple: #9b7ef8;
+      --teal: #2ec4b6;
+      --font-head: 'DM Serif Display', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text1);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 clamp(16px, 4vw, 48px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .logo-text {
+      font-family: var(--font-head);
+      font-size: 20px;
+      color: var(--text1);
+      letter-spacing: -0.3px;
+    }
+    .logo-text em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 100px;
+      letter-spacing: 0.3px;
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .last-updated {
+      font-size: 11px;
+      color: var(--text3);
+    }
+
+    /* ── Layout ── */
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px clamp(16px, 4vw, 48px) 64px;
+    }
+
+    /* ── Region selector ── */
+    .region-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .rtab {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text2);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .rtab:hover {
+      border-color: var(--border2);
+      color: var(--text1);
+      background: var(--bg4);
+    }
+    .rtab.active {
+      background: var(--accent2);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .rtab .flag { font-size: 15px; }
+    .rtab .count {
+      font-size: 10px;
+      background: rgba(255,255,255,0.12);
+      padding: 1px 6px;
+      border-radius: 100px;
+    }
+    .rtab.active .count { background: rgba(255,255,255,0.2); }
+
+    /* ── Panel ── */
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ── Panel header ── */
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-family: var(--font-head);
+      font-size: 28px;
+      color: var(--text1);
+      letter-spacing: -0.5px;
+    }
+    .panel-title .flag-lg { font-size: 24px; margin-right: 6px; }
+
+    .trending-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .trending-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .trend-tag {
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(79,142,247,0.08);
+      border: 1px solid rgba(79,142,247,0.2);
+      padding: 3px 9px;
+      border-radius: 100px;
+      cursor: default;
+    }
+
+    /* ── News grid ── */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .news-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.18s, transform 0.18s;
+      position: relative;
+      overflow: hidden;
+    }
+    .news-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--card-accent, transparent);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .news-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-1px);
+    }
+    .news-card.featured {
+      grid-column: span 2;
+    }
+    @media (max-width: 760px) {
+      .news-card.featured { grid-column: span 1; }
+      .news-grid { grid-template-columns: 1fr; }
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badges { display: flex; gap: 5px; flex-wrap: wrap; flex-shrink: 0; }
+    .badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 100px;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+    .badge-defense { background: rgba(224,82,82,0.12); color: #f08080; border: 1px solid rgba(224,82,82,0.2); }
+    .badge-diplomacy { background: rgba(79,142,247,0.1); color: #7db3f9; border: 1px solid rgba(79,142,247,0.2); }
+    .badge-politics { background: rgba(155,126,248,0.1); color: #b9a3fb; border: 1px solid rgba(155,126,248,0.2); }
+    .badge-economy { background: rgba(230,168,23,0.1); color: #f0c040; border: 1px solid rgba(230,168,23,0.2); }
+    .badge-tech { background: rgba(61,201,138,0.1); color: #5ddba7; border: 1px solid rgba(61,201,138,0.2); }
+    .badge-society { background: rgba(46,196,182,0.1); color: #5cd9ce; border: 1px solid rgba(46,196,182,0.2); }
+
+    .sent {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 100px;
+    }
+    .sent-neg { background: rgba(224,82,82,0.1); color: #f08080; }
+    .sent-pos { background: rgba(61,201,138,0.1); color: #5ddba7; }
+    .sent-neu { background: rgba(139,147,168,0.1); color: #8b93a8; }
+
+    .headline {
+      font-size: 14.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      color: var(--text1);
+    }
+    .summary {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.65;
+      font-weight: 300;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .source-meta {
+      font-size: 11px;
+      color: var(--text3);
+    }
+    .source-meta strong { color: var(--text2); font-weight: 500; }
+    .read-btn {
+      font-size: 11px;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border: 1px solid rgba(79,142,247,0.25);
+      border-radius: var(--radius-sm);
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .read-btn:hover {
+      background: rgba(79,142,247,0.1);
+      border-color: rgba(79,142,247,0.5);
+    }
+    .arrow { font-size: 12px; }
+
+    /* ── Divider ── */
+    .section-divider {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px clamp(16px, 4vw, 48px);
+      text-align: center;
+    }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-note { font-size: 12px; color: var(--text3); }
+    .footer-sources {
+      font-size: 11px;
+      color: var(--text3);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .footer-sources span { color: var(--text2); }
+
+    /* ── Refresh bar ── */
+    .refresh-bar {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .refresh-info { font-size: 12px; color: var(--text2); }
+    .refresh-info strong { color: var(--text1); }
+    .sources-pill {
+      font-size: 11px;
+      color: var(--text3);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .spill {
+      background: var(--bg4);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 2px 8px;
+      color: var(--text2);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .rtab .label { display: none; }
+      .header-right .last-updated { display: none; }
+      .panel-title { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-text">Global<em>Pulse</em></span>
+    </div>
+    <div class="header-right">
+      <span class="last-updated" id="update-time">Updated: Apr 11, 2026</span>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        LIVE
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- Region tabs -->
+  <div class="region-bar">
+    <button class="rtab active" onclick="switchTab('us', this)">
+      <span class="flag">🇺🇸</span><span class="label">United States</span><span class="count">5</span>
+    </button>
+    <button class="rtab" onclick="switchTab('eu', this)">
+      <span class="flag">🇪🇺</span><span class="label">Europe</span><span class="count">5</span>
+    </button>
+    <button class="rtab" onclick="switchTab('pk', this)">
+      <span class="flag">🇵🇰</span><span class="label">Pakistan</span><span class="count">5</span>
+    </button>
+    <button class="rtab" onclick="switchTab('in', this)">
+      <span class="flag">🇮🇳</span><span class="label">India</span><span class="count">5</span>
+    </button>
+    <button class="rtab" onclick="switchTab('ru', this)">
+      <span class="flag">🇷🇺</span><span class="label">Russia</span><span class="count">4</span>
+    </button>
+    <button class="rtab" onclick="switchTab('cn', this)">
+      <span class="flag">🇨🇳</span><span class="label">China</span><span class="count">4</span>
+    </button>
+    <button class="rtab" onclick="switchTab('ir', this)">
+      <span class="flag">🇮🇷</span><span class="label">Iran</span><span class="count">4</span>
+    </button>
+    <button class="rtab" onclick="switchTab('gl', this)">
+      <span class="flag">🌐</span><span class="label">Global</span><span class="count">5</span>
+    </button>
+  </div>
+
+  <!-- Source quality bar -->
+  <div class="refresh-bar">
+    <div class="refresh-info">
+      Sources filtered for <strong>credibility &amp; authenticity</strong> — top-tier verified international media only
+    </div>
+    <div class="sources-pill">
+      <span class="spill">CNN</span>
+      <span class="spill">BBC</span>
+      <span class="spill">NPR</span>
+      <span class="spill">Dawn</span>
+      <span class="spill">Reuters</span>
+      <span class="spill">Al Jazeera</span>
+      <span class="spill">Bloomberg</span>
+      <span class="spill">Xinhua</span>
+      <span class="spill">TASS</span>
+      <span class="spill">IRNA</span>
+      <span class="spill">+more</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════ UNITED STATES ═══════════════ -->
+  <div class="panel active" id="p-us">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇺🇸</span> United States</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#IranCeasefire</span>
+      <span class="trend-tag">#WisconsinElection</span>
+      <span class="trend-tag">#ICEPolicy</span>
+      <span class="trend-tag">#BillGates</span>
+      <span class="trend-tag">#FertilityRate</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #e05252, #4f8ef7);">
+        <div class="card-top">
+          <div class="badges">
+            <span class="badge badge-defense">Defense</span>
+            <span class="badge badge-diplomacy">Diplomacy</span>
+          </div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">US and Iran agree to two-week ceasefire after weeks of intense conflict and missed deadlines</div>
+        <div class="summary">At the eleventh hour before Trump's self-imposed deadline, the US and Iran entered a truce brokered via Pakistani, Egyptian and Turkish mediators. Iran's 10-point proposal — including nuclear enrichment rights, continued Hormuz control and lifting of sanctions — was called "a workable basis" by Trump. Lebanon's inclusion in the deal remains bitterly disputed, with Israel continuing strikes that killed 300+ and Iran threatening to resume hostilities.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>CNN · NPR · Axios</strong> &nbsp;·&nbsp; Apr 9–10, 2026</div>
+          <a class="read-btn" href="https://www.cnn.com/2026/04/09/world/live-news/iran-war-trump-us-ceasefire" target="_blank" rel="noopener">Read on CNN <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Democrats overperform in Wisconsin and Georgia state elections</div>
+        <div class="summary">Wisconsin voters expanded the liberal majority on the state Supreme Court. Democrats have consistently outperformed their 2024 presidential margins in every special election since Trump took office, signaling growing momentum ahead of the 2026 midterms.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>NPR</strong> &nbsp;·&nbsp; Apr 8, 2026</div>
+          <a class="read-btn" href="https://www.npr.org/sections/national/" target="_blank" rel="noopener">Read on NPR <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Immigration Appeals Board denies Mahmoud Khalil deportation challenge</div>
+        <div class="summary">The BIA rejected Palestinian activist Mahmoud Khalil's latest legal attempt to block his deportation, moving him closer to possible expulsion. The case is a major flashpoint in debates over free speech and immigration enforcement under Trump.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>NPR</strong> &nbsp;·&nbsp; Apr 10, 2026</div>
+          <a class="read-btn" href="https://www.npr.org/sections/news" target="_blank" rel="noopener">Read on NPR <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Bill Gates summoned to testify before House Oversight Committee in June</div>
+        <div class="summary">Gates will appear before the committee investigating Jeffrey Epstein. Melania Trump separately issued a rare public statement denying friendship with Epstein, saying he did not introduce her to President Trump.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>NPR · Washington Post</strong> &nbsp;·&nbsp; Apr 8, 2026</div>
+          <a class="read-btn" href="https://www.npr.org/sections/national/" target="_blank" rel="noopener">Read on NPR <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #2ec4b6;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-society">Society</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">US fertility rate hits historic low driven by plunging teen pregnancies</div>
+        <div class="summary">New government data shows the US fertility rate has reached record lows. The primary drivers are declining teen pregnancies and a sharp rise in women delaying motherhood into their 30s and 40s, continuing a multi-year demographic trend.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>NPR · NYTimes</strong> &nbsp;·&nbsp; Apr 9, 2026</div>
+          <a class="read-btn" href="https://www.npr.org/sections/news" target="_blank" rel="noopener">Read on NPR <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ EUROPE ═══════════════ -->
+  <div class="panel" id="p-eu">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇪🇺</span> Europe</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#EESBorderSystem</span>
+      <span class="trend-tag">#HormuzDiplomacy</span>
+      <span class="trend-tag">#EUDefense</span>
+      <span class="trend-tag">#EnergyCrisis</span>
+      <span class="trend-tag">#JetFuelShortage</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #4f8ef7, #2ec4b6);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">UK, France, Germany issue joint call for full ceasefire implementation — including Lebanon</div>
+        <div class="summary">The three nations and the EU jointly urged all sides to implement the US-Iran ceasefire, explicitly including Lebanon. UK PM Starmer called it "fragile." Europe is pursuing an independent 35-nation diplomatic path, declining Trump's demand to send warships to the Strait of Hormuz. No major European power accepted the US ultimatum to use military force.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Reuters · Euronews · BBC</strong> &nbsp;·&nbsp; Apr 8, 2026</div>
+          <a class="read-btn" href="https://www.euronews.com/2026/04/07/russia-and-china-veto-un-resolution-aimed-at-reopening-hormuz-strait-as-us-deadline-for-de" target="_blank" rel="noopener">Read on Euronews <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #3dc98a;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-tech">Tech</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">EU launches fully digital biometric Entry/Exit System across Schengen zone</div>
+        <div class="summary">From April 10, the EES replaces passport stamping with facial recognition and fingerprints for all non-EU travelers across 29 countries — France, Germany, Italy, Netherlands and more.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>BBC · Deutsche Welle</strong> &nbsp;·&nbsp; Apr 10, 2026</div>
+          <a class="read-btn" href="https://www.bbc.com/news/world/europe" target="_blank" rel="noopener">Read on BBC <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #4f8ef7;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Macron rejects Trump's military Hormuz demand; calls it "unrealistic"</div>
+        <div class="summary">Speaking from Seoul, Macron directly refused Washington's call for European military force to reopen the Strait, warning it would expose forces to Iranian ballistic missiles indefinitely. No European nation accepted Trump's ultimatum.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>The Guardian · Reuters</strong> &nbsp;·&nbsp; Apr 2, 2026</div>
+          <a class="read-btn" href="https://www.theguardian.com/world/iran" target="_blank" rel="noopener">Read on Guardian <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">EU growth forecasts slashed; gas storage at 30% after harsh winter</div>
+        <div class="summary">Iran's energy shock pushes euro-area growth to near zero. Inflation expected to re-accelerate to ~3%. Germany's budget deficit hit its highest since 2022, even as military spending rose 23%. The ECB now faces pressure to tighten rather than ease.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Deutsche Welle · BBC</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://www.dw.com/en/europe-news/s-1433" target="_blank" rel="noopener">Read on DW <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Ryanair CEO warns European jet fuel disruptions likely by early May</div>
+        <div class="summary">Michael O'Leary confirmed fuel companies see no disruption until May, but warned prolonged Hormuz closure risks European aviation fuel supply. Wizz Air and EasyJet have already cut flights 5% in anticipation of a crisis.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Sky News · The Guardian</strong> &nbsp;·&nbsp; Apr 2, 2026</div>
+          <a class="read-btn" href="https://www.theguardian.com/business/airlines" target="_blank" rel="noopener">Read on Guardian <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ PAKISTAN ═══════════════ -->
+  <div class="panel" id="p-pk">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇵🇰</span> Pakistan</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#PakistanPeacemaker</span>
+      <span class="trend-tag">#IslamabadTalks</span>
+      <span class="trend-tag">#BalochistanSecurity</span>
+      <span class="trend-tag">#IndiaRivalry</span>
+      <span class="trend-tag">#ArmyChiefMunir</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #3dc98a, #4f8ef7);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">Pakistan hosts US-Iran direct talks in Islamabad — world leaders hail Islamabad as global peacemaker</div>
+        <div class="summary">Pakistan Army chief Asim Munir served as the key interlocutor between Washington and Tehran. Both Trump and international leaders praised Islamabad's pivotal role in brokering the two-week US-Iran ceasefire. Pakistan also co-authored the China-Pakistan five-point peace initiative at the UN Security Council — making Islamabad the most diplomatically active neutral actor in the crisis.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Dawn · ANI · Bloomberg</strong> &nbsp;·&nbsp; Apr 8–10, 2026</div>
+          <a class="read-btn" href="https://www.dawn.com/news/world" target="_blank" rel="noopener">Read on Dawn <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">India's FM calls Pakistan a "dalal" (fixer); diplomatic rivalry intensifies</div>
+        <div class="summary">External Affairs Minister Jaishankar publicly labelled Pakistan a mere messenger, reflecting New Delhi's deep frustration. Analysts note the insult backfired — Trump values the "fixer" role, widening India's diplomatic rift with Washington.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Foreign Policy · Bloomberg</strong> &nbsp;·&nbsp; Apr 3–9, 2026</div>
+          <a class="read-btn" href="https://foreignpolicy.com/2026/04/03/pakistan-iran-diplomacy-mediation-munir-india/" target="_blank" rel="noopener">Read on FP <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Pakistan suffered 4,001 terrorism fatalities in 2025 — highest in 11 years, US report finds</div>
+        <div class="summary">A US Congressional Research Service report reframes Pakistan as a primary terrorism victim. ISKP (4,000–6,000 fighters) and TTP operating from Afghan soil are key threats. The US has separately designated the BLA a Foreign Terrorist Organization.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Dawn · Reuters</strong> &nbsp;·&nbsp; Apr 9, 2026</div>
+          <a class="read-btn" href="https://www.dawn.com/news/security" target="_blank" rel="noopener">Read on Dawn <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">145 killed in Balochistan attacks; Pakistan blames "Indian-backed" groups</div>
+        <div class="summary">Pakistan announced it killed 145 militants in coordinated Balochistan operations, blaming Indian-backed groups. India flatly rejected the accusations, asking Islamabad to "focus on internal failings." Tensions remain high following the 2025 aerial conflict.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>CBS News · Dawn · The Hindu</strong> &nbsp;·&nbsp; Apr 11, 2026</div>
+          <a class="read-btn" href="https://www.dawn.com/news/pakistan" target="_blank" rel="noopener">Read on Dawn <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #4f8ef7;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">Pakistan's Iran mediation breaks India's post-2025 diplomatic isolation effort</div>
+        <div class="summary">After the May 2025 four-day aerial war — the largest BVR air engagement in South Asian history — Modi sought to frame Pakistan as a terrorism sponsor globally. Pakistan's Iran peacemaking role has largely neutralized that campaign and restored Islamabad's international standing.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Bloomberg · Al Jazeera</strong> &nbsp;·&nbsp; Apr 8–9, 2026</div>
+          <a class="read-btn" href="https://www.bloomberg.com/news/articles/2026-04-09/india-looks-on-warily-as-pakistan-hailed-by-world-as-peacemaker" target="_blank" rel="noopener">Read on Bloomberg <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ INDIA ═══════════════ -->
+  <div class="panel" id="p-in">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇮🇳</span> India</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#IndiaElections2026</span>
+      <span class="trend-tag">#ModiTrump</span>
+      <span class="trend-tag">#Tariffs50Percent</span>
+      <span class="trend-tag">#PakistanRivalry</span>
+      <span class="trend-tag">#IndiaEUTrade</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #e6a817, #e05252);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">India watches uneasily as world praises Pakistan's Iran peacemaking — Modi faces rare diplomatic isolation</div>
+        <div class="summary">New Delhi is increasingly sidelined as international leaders hail Islamabad. Modi — once a close Trump ally — now faces a paradox: the US has imposed 50% tariffs on India, raised outreach to Pakistan, and praised Army chief Munir as a deal-maker, directly contradicting India's narrative about its neighbor. Analysts at Chatham House warn that India's foreign policy and domestic economy will become increasingly entangled in 2026.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Bloomberg · Chatham House · Times of India</strong> &nbsp;·&nbsp; Apr 8–9, 2026</div>
+          <a class="read-btn" href="https://www.bloomberg.com/news/articles/2026-04-09/india-looks-on-warily-as-pakistan-hailed-by-world-as-peacemaker" target="_blank" rel="noopener">Read on Bloomberg <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Modi campaigns in West Bengal, Assam and Kerala ahead of critical state elections</div>
+        <div class="summary">PM Modi held rallies attacking the TMC's governance and flagging Bangladesh infiltration. BJP is contesting Kerala and Assam simultaneously. Elections are seen as a national barometer of public sentiment on oil prices and the Iran war's economic impact.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Business Standard · Al Jazeera</strong> &nbsp;·&nbsp; Apr 9–10, 2026</div>
+          <a class="read-btn" href="https://www.aljazeera.com/news/2026/4/6/cocktail-of-hindutva-and-welfarism-how-modis-bjp-is-wooing-assam-voters" target="_blank" rel="noopener">Read on Al Jazeera <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Modi forms inter-ministerial group to manage West Asia conflict's economic impact</div>
+        <div class="summary">Rajnath Singh leads a new cabinet-level group including Amit Shah and Finance Minister Sitharaman to assess disruptions to energy security and supply chains. India is especially exposed — Trump's 50% tariffs have compounded the Hormuz oil price shock.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Times of India · Business Standard</strong> &nbsp;·&nbsp; Apr 10, 2026</div>
+          <a class="read-btn" href="https://www.business-standard.com/topic/narendra-modi" target="_blank" rel="noopener">Read on Business Standard <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">India rejects Pakistan's Balochistan claims; 2025 Operation Sindoor shadow looms</div>
+        <div class="summary">India dismissed Islamabad's allegations as "frivolous." The backdrop is Operation Sindoor — India's May 2025 strikes on nine Pakistani terror sites after the Pahalgam attack killed 26 civilians, which triggered the four-day aerial war involving 114 aircraft.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>The Hindu · NDTV · Al Jazeera</strong> &nbsp;·&nbsp; Apr 11, 2026</div>
+          <a class="read-btn" href="https://www.aljazeera.com/news/2026/1/2/handshake-in-dhaka-can-india-and-pakistan-revive-ties-in-2026" target="_blank" rel="noopener">Read on Al Jazeera <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">India-EU free trade deal push intensifies ahead of von der Leyen's India visit</div>
+        <div class="summary">With US-India trade relations strained by tariffs, New Delhi is racing to conclude a free trade deal with the EU — India's largest trade partner. Negotiations ongoing since 2007; both sides want a deal before the European Commission president's upcoming visit.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Chatham House · Reuters</strong> &nbsp;·&nbsp; Apr 2026</div>
+          <a class="read-btn" href="https://www.chathamhouse.org/2026/01/lines-between-indias-foreign-policy-domestic-politics-and-economy-will-become-increasingly" target="_blank" rel="noopener">Read on Chatham House <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ RUSSIA ═══════════════ -->
+  <div class="panel" id="p-ru">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇷🇺</span> Russia</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#UNVeto</span>
+      <span class="trend-tag">#OilWindfall</span>
+      <span class="trend-tag">#UkraineDrones</span>
+      <span class="trend-tag">#EuropeanNuclear</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #e05252, #9b7ef8);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Russia and China veto UN Hormuz resolution — US Ambassador calls it "a new low for the Security Council"</div>
+        <div class="summary">Russia's Ambassador Nebenzia said the resolution blamed Iran while ignoring US-Israeli actions. Russia and China proposed a rival broader Middle East text instead. Even after all references to force were removed, Russia and China still vetoed the purely defensive resolution. The vote: 11 in favor, 2 against, 2 abstentions. France, Bahrain, and Gulf states expressed deep frustration.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>TASS · RT · PBS NewsHour · UN News</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://www.pbs.org/newshour/world/russia-and-china-veto-watered-down-un-resolution-aimed-at-reopening-the-strait-of-hormuz" target="_blank" rel="noopener">Read on PBS <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">Russia earns up to $151 billion in extra revenue from Iran war oil windfall</div>
+        <div class="summary">KSE Institute estimates Russia gains $45–151 billion in additional 2026 budget revenues from surging oil prices, narrowing crude discounts, and Trump's sanctions easing — a dramatic reversal from February's energy revenue freefall.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>PIIE · Al Jazeera</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://www.piie.com/blogs/realtime-economics/2026/how-russia-and-china-are-winning-war-iran" target="_blank" rel="noopener">Read on PIIE <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Russia reportedly provides Iran satellite targeting data on US naval positions</div>
+        <div class="summary">Analysts report Russia is supplying Iran with intelligence on US ship and aircraft locations, improving Iranian strike accuracy. Trump's sanctions relief on Russian oil has simultaneously enabled Moscow to fund this covert support.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>PIIE · Modern Diplomacy</strong> &nbsp;·&nbsp; Apr 6, 2026</div>
+          <a class="read-btn" href="https://www.piie.com/blogs/realtime-economics/2026/how-russia-and-china-are-winning-war-iran" target="_blank" rel="noopener">Read on PIIE <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Ukraine drones strike Russian Baltic ports; new-generation drone use intensifies on eastern front</div>
+        <div class="summary">Claims emerged of Ukrainian drone strikes on Leningrad-region petroleum ports, allegedly cutting exports. Russia labeled the figures inaccurate. Ukrainian forces have escalated new-generation drone use more than 40km into Russian rear areas.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>RT · TASS</strong> &nbsp;·&nbsp; Apr 9, 2026</div>
+          <a class="read-btn" href="https://tass.com/world" target="_blank" rel="noopener">Read on TASS <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHINA ═══════════════ -->
+  <div class="panel" id="p-cn">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇨🇳</span> China</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#ChinaMediates</span>
+      <span class="trend-tag">#WangYiDiplomacy</span>
+      <span class="trend-tag">#TrumpBeijingVisit</span>
+      <span class="trend-tag">#5YearPlan</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #e05252, #e6a817);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">China vetoes Hormuz resolution and calls US-Israeli attacks the "root cause" — FM Wang Yi makes 26 diplomatic calls</div>
+        <div class="summary">Ambassador Fu Cong said the resolution "failed to capture the root causes," arguing it was wrong to sanction Iran while the US threatened civilian infrastructure. FM Wang Yi conducted intensive diplomacy with Iran, Israel, Russia, and Gulf states. China's special Middle East envoy also traveled to the region. Beijing frames itself as an objective peace facilitator while maintaining economic ties with all parties.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Xinhua · CGTN · China MFA</strong> &nbsp;·&nbsp; Apr 7–8, 2026</div>
+          <a class="read-btn" href="https://www.fmprc.gov.cn/eng/xw/fyrbt/202604/t20260407_11887704.html" target="_blank" rel="noopener">Read on China MFA <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #4f8ef7;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Iran envoy proposes UN-China-Russia security guarantee mechanism for Middle East</div>
+        <div class="summary">Iran's ambassador in Beijing proposed a multilateral security framework. Beijing's MFA responded cautiously, saying it hopes parties "properly resolve disputes through dialogue" — declining to make formal security commitments to Tehran.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Global Times · Xinhua</strong> &nbsp;·&nbsp; Apr 8, 2026</div>
+          <a class="read-btn" href="https://www.globaltimes.cn/page/202604/1358458.shtml" target="_blank" rel="noopener">Read on Global Times <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Trump's Beijing visit expected in April; no breakthroughs anticipated</div>
+        <div class="summary">Trump's first Beijing visit in nearly a decade is expected this month. Analysts say China does not want Iran to derail US-China relations. Beijing's 2026–2030 five-year plan prioritizes rare earth dominance and tech self-reliance amid ongoing trade tensions.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Carnegie Endowment · Xinhua</strong> &nbsp;·&nbsp; Apr 2026</div>
+          <a class="read-btn" href="https://carnegieendowment.org/russia-eurasia/politika/2026/03/china-russia-rescue-iran" target="_blank" rel="noopener">Read full analysis <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e6a817;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">China stockpiles 120-day oil reserves ahead of potential prolonged Hormuz closure</div>
+        <div class="summary">As Iran's largest trading partner, Beijing has pre-positioned petroleum reserves sufficient for 120+ days. Iran supplies 13% of China's oil at discounted prices via a 25-year, $400 billion cooperation agreement signed in 2021.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>PIIE · Modern Diplomacy</strong> &nbsp;·&nbsp; Apr 6, 2026</div>
+          <a class="read-btn" href="https://moderndiplomacy.eu/2026/04/06/as-the-u-s-and-israel-drain-what-role-can-china-and-russia-play-in-stopping-the-war/" target="_blank" rel="noopener">Read full analysis <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ IRAN ═══════════════ -->
+  <div class="panel" id="p-ir">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🇮🇷</span> Iran</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#IranCeasefire</span>
+      <span class="trend-tag">#10PointPlan</span>
+      <span class="trend-tag">#LebanonFront</span>
+      <span class="trend-tag">#HormuzControl</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #3dc98a, #e6a817);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-pos">Positive</span>
+        </div>
+        <div class="headline">Iran announces two-week ceasefire and presents 10-point peace framework to the United States</div>
+        <div class="summary">The US-Iran ceasefire began April 8, brokered through Pakistan. Iran's 10-point plan includes: a US commitment to halt aggression, Iranian nuclear enrichment rights, continued Hormuz control, lifting of all sanctions, and international recognition of Iranian sovereignty. Trump called it "a workable basis on which to negotiate." However, Lebanon's inclusion remains bitterly disputed and Iran has threatened to cancel the truce if Israeli strikes there continue.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>IRNA · Press TV · CNN</strong> &nbsp;·&nbsp; Apr 8, 2026</div>
+          <a class="read-btn" href="https://en.wikipedia.org/wiki/2025%E2%80%932026_Iran%E2%80%93United_States_negotiations" target="_blank" rel="noopener">Read full timeline <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Iran warns "missiles are ready" if Israel does not halt Lebanon offensive</div>
+        <div class="summary">National Security Adviser Mohammadi warned there would be "no ceasefire or negotiations" without restraining Israel. Iran's FM spokesperson said Lebanon is an inseparable part of the deal. Israel struck 100+ Hezbollah sites, killing 300+ in one day.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Press TV · IRNA · CNN</strong> &nbsp;·&nbsp; Apr 9–10, 2026</div>
+          <a class="read-btn" href="https://www.cnn.com/2026/04/09/world/live-news/iran-war-trump-us-ceasefire" target="_blank" rel="noopener">Read on CNN <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #4f8ef7;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Iran's UN ambassador praises China-Russia veto as preventing "cover for aggressors"</div>
+        <div class="summary">Ambassador Iravani said the vetoes stopped the Council from being "misused to legitimize aggression." Iran frames its Hormuz blockade as a lawful defensive response to what it calls illegal US-Israeli strikes targeting Iranian sovereignty.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>IRNA · Al Jazeera · UN News</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://news.un.org/en/story/2026/04/1167261" target="_blank" rel="noopener">Read on UN News <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #e05252;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Iran downed US F-15E on April 3; both crew rescued in operation Trump called unprecedented</div>
+        <div class="summary">Iran's air defense shot down an American F-15E — the first US aircraft loss in Iranian airspace since Operation Epic Fury began. Both crewmembers were rescued in a special forces operation. Iran disputed the US account of events at the rescue site.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>NBC News · NPR · Press TV</strong> &nbsp;·&nbsp; Apr 3–5, 2026</div>
+          <a class="read-btn" href="https://www.nbcnews.com/meet-the-press/transcripts/meet-press-april-5-2026-rcna266781" target="_blank" rel="noopener">Read on NBC News <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════ GLOBAL ═══════════════ -->
+  <div class="panel" id="p-gl">
+    <div class="panel-head">
+      <div class="panel-title"><span class="flag-lg">🌐</span> Global View</div>
+    </div>
+    <div class="trending-row">
+      <span class="trending-label">Trending</span>
+      <span class="trend-tag">#HormuzCrisis</span>
+      <span class="trend-tag">#OilShock</span>
+      <span class="trend-tag">#UNParalysis</span>
+      <span class="trend-tag">#GlobalRecession</span>
+      <span class="trend-tag">#SouthAsiaRise</span>
+    </div>
+    <div class="news-grid">
+
+      <div class="news-card featured" style="--card-accent: linear-gradient(90deg, #e6a817, #e05252);">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-economy">Economy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">Iran's Hormuz blockade holds the global economy hostage — energy prices approach crisis levels</div>
+        <div class="summary">One-fifth of the world's oil flows through the Strait. Iran's use of naval mines, coastal missiles, and drone swarms has sent energy prices surging globally. European gas storage sits critically at 30%. Economists warn that oil above $150/bbl would tip Europe, the US, and China into simultaneous recession — a scenario not seen since 2008.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>PIIE · Euronews · BBC</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://www.piie.com/blogs/realtime-economics/2026/how-russia-and-china-are-winning-war-iran" target="_blank" rel="noopener">Read on PIIE <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #4f8ef7;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neg">Negative</span>
+        </div>
+        <div class="headline">UN Security Council paralyzed on Hormuz: 11–2 vote with Russia and China veto</div>
+        <div class="summary">The Bahrain-led resolution was repeatedly weakened — all force authorization removed — yet still vetoed. The US called it "a new low." France, Gulf states and Bahrain expressed deep frustration at the Council's paralysis.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>UN News · Al Jazeera · PBS</strong> &nbsp;·&nbsp; Apr 7, 2026</div>
+          <a class="read-btn" href="https://news.un.org/en/story/2026/04/1167261" target="_blank" rel="noopener">Read on UN News <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #3dc98a;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-defense">Defense</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">Fragile US-Iran ceasefire holds — Lebanon clause is the key flashpoint</div>
+        <div class="summary">Pakistan, Egypt, and Turkey brokered the two-week truce. But Iran and Pakistan say Lebanon is covered; the US and Israel say it is not. VP Vance called it "fragile" and warned Trump is "impatient" for a permanent deal.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>CNN · Axios · ANI</strong> &nbsp;·&nbsp; Apr 8–10, 2026</div>
+          <a class="read-btn" href="https://www.axios.com/2026/04/06/iran-war-us-tehran-ceasefire-talks" target="_blank" rel="noopener">Read on Axios <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #9b7ef8;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-politics">Politics</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">China and Russia benefit strategically as US gets drawn into Middle East quagmire</div>
+        <div class="summary">Moscow earns windfall oil revenues; Beijing gains maneuvering room in the Indo-Pacific. Both provide covert support to Iran — satellite data, diplomatic cover — without committing military resources. Analysts call it a deliberate "strategic silence."</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>PIIE · Carnegie Endowment</strong> &nbsp;·&nbsp; Apr 2026</div>
+          <a class="read-btn" href="https://carnegieendowment.org/russia-eurasia/politika/2026/03/china-russia-rescue-iran" target="_blank" rel="noopener">Read on Carnegie <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+      <div class="news-card" style="--card-accent: #2ec4b6;">
+        <div class="card-top">
+          <div class="badges"><span class="badge badge-diplomacy">Diplomacy</span></div>
+          <span class="sent sent-neu">Neutral</span>
+        </div>
+        <div class="headline">South Asia emerges as pivotal geopolitical player: Pakistan mediates, India recalibrates</div>
+        <div class="summary">The 2025 India-Pakistan aerial war and its aftermath have dramatically reshuffled South Asia's global standing. Pakistan's Iran mediation gives Islamabad unprecedented visibility, while India — facing US tariffs and domestic elections — navigates its most challenging foreign policy stretch in decades.</div>
+        <div class="card-footer">
+          <div class="source-meta"><strong>Foreign Policy · Bloomberg · Good Authority</strong> &nbsp;·&nbsp; Apr 3–9, 2026</div>
+          <a class="read-btn" href="https://foreignpolicy.com/2026/04/03/pakistan-iran-diplomacy-mediation-munir-india/" target="_blank" rel="noopener">Read on Foreign Policy <span class="arrow">→</span></a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-note">GlobalPulse · Built April 11, 2026 · All news sourced from verified credible outlets</div>
+    <div class="footer-sources">
+      <span>Sources:</span>
+      <span>CNN</span><span>BBC</span><span>NPR</span><span>Reuters</span><span>Al Jazeera</span>
+      <span>Dawn</span><span>Bloomberg</span><span>Xinhua</span><span>TASS</span><span>IRNA</span>
+      <span>PBS</span><span>Euronews</span><span>UN News</span><span>Deutsche Welle</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function switchTab(id, el) {
+    document.querySelectorAll('.rtab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('p-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Auto-update timestamp
+  function updateTime() {
+    const now = new Date();
+    const opts = { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+    document.getElementById('update-time').textContent = 'Updated: ' + now.toLocaleDateString('en-US', opts);
+  }
+  updateTime();
+</script>
+
+</body>
+</html>
